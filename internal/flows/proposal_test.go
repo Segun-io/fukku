@@ -372,6 +372,33 @@ func TestProposalArrivesPrematched(t *testing.T) {
 	}
 }
 
+// A file without episodes gets its season first, then its episode. Sonarr answers such an
+// item with season 0 ("Episodes not selected"); the season the user chose stays, through
+// later edits too, and its episodes can then be picked.
+func TestSeasonOfAFileWithoutEpisodes(t *testing.T) {
+	e := newEnv(t)
+	j := e.job("sonarr", showID, vid("Pilot.mkv", epRuntime))
+	e.series.Proposed[e.folder(j)] = []arr.Row{e.item(j, "Pilot.mkv", webdl1080)}
+	p := e.ready(j)
+	r := byName(p, "Pilot.mkv")
+
+	got := e.edit(j, r.ID, Edit{SeasonNumber: ptr(2)})
+	if got.SeasonNumber == nil || *got.SeasonNumber != 2 || len(episodeIDs(got)) != 0 || got.Importable {
+		t.Errorf("season set: %+v", got)
+	}
+	got = e.edit(j, r.ID, Edit{Skip: ptr(false)})
+	if got.SeasonNumber == nil || *got.SeasonNumber != 2 {
+		t.Errorf("season after another edit: %+v", got.SeasonNumber)
+	}
+	if v := byName(e.view(j), "Pilot.mkv"); v.SeasonNumber == nil || *v.SeasonNumber != 2 {
+		t.Errorf("season in the view: %+v", v.SeasonNumber)
+	}
+	got = e.edit(j, r.ID, Edit{EpisodeIDs: &[]int{201}})
+	if got.SeasonNumber == nil || *got.SeasonNumber != 2 || !slices.Equal(episodeIDs(got), []int{201}) || !got.Importable {
+		t.Errorf("episode set: %+v", got)
+	}
+}
+
 func TestRuntimeMismatchHintsDVDOrder(t *testing.T) {
 	e := newEnv(t)
 	j := e.job("sonarr", showID,
