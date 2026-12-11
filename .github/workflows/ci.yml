@@ -33,13 +33,14 @@ jobs:
 
   image:
     name: image build, smoke test and SBOM (${{ matrix.arch }})
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
-        # Pull requests build amd64 only: arm64 runs under QEMU emulation and takes about an hour.
-        # Pushes to main, the weekly schedule and manual runs build and smoke-test both.
-        arch: ${{ fromJSON(github.event_name == 'pull_request' && '["amd64"]' || '["amd64", "arm64"]') }}
+        # Each architecture builds and runs natively on its own runner (no emulation).
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

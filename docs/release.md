@@ -113,7 +113,7 @@ version differs from that line.
 
   Every job must pass. The job summary of `release environment check` says whether the `release`
   environment would be accepted (a warning if not). The job summary of `signing-dry-check` shows
-  the draft release's body. The arm64 build runs under emulation and takes about an hour.
+  the draft release's body. Each architecture builds on a native runner of its own.
 
 ### 3. The tag (maintainer's explicit OK)
 
