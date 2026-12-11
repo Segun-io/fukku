@@ -269,12 +269,17 @@ func mergeAnswers(sent, fresh []arr.Row) ([]arr.Row, error) {
 
 // mergeRow is the app's fresh verdict on a row, keeping what the answer leaves out (a
 // Sonarr re-check answers without size or name, and without the release type of the
-// proposal, #35's probe) and always the path that was sent: the item's path too.
+// proposal, #35's probe) and always the path that was sent: the item's path too. Sonarr
+// takes an item's season from its episodes, so for a row without episodes it answers
+// season 0 ("Episodes not selected"): the season that was sent stays.
 func mergeRow(prev, fresh arr.Row) arr.Row {
 	out := fresh
 	out.Path = prev.Path
 	if out.Size == 0 {
 		out.Size = prev.Size
+	}
+	if len(out.EpisodeIDs) == 0 {
+		out.SeasonNumber = prev.SeasonNumber
 	}
 	out.Raw = overlay(prev.Raw, fresh.Raw)
 	if p, err := json.Marshal(prev.Path); err == nil {

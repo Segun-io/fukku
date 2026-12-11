@@ -137,6 +137,9 @@ func (b *base) Recheck(_ context.Context, rows []arr.Row) ([]arr.Row, error) {
 	out := make([]arr.Row, len(rows))
 	for i, r := range rows {
 		r.Rejections = b.Verdicts[r.Path]
+		if len(r.EpisodeIDs) == 0 {
+			r.SeasonNumber = 0 // as Sonarr: an item's season comes from its episodes
+		}
 		out[i] = r
 	}
 	return out, nil

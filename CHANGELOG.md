@@ -8,6 +8,12 @@ how a release is made is in [docs/release.md](docs/release.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The season of a file without an episode stays as chosen.** Sonarr answers such a file with
+  season 0 ("Episodes not selected"), and Fukku took that over the season picked in the import
+  review, so the season went back to 0 and no episode of another season could be chosen.
+
 ## [0.1.0] - 2026-11-19
 
 The first release.
