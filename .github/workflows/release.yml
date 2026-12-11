@@ -142,11 +142,14 @@ jobs:
   build:
     name: build, smoke test and SBOM (${{ matrix.arch }})
     needs: prepare
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: true
       matrix:
-        arch: [amd64, arm64] # arm64 runs under QEMU emulation and takes about an hour
+        # Each architecture builds and runs natively on its own runner (no emulation).
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

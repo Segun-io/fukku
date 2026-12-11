@@ -111,8 +111,8 @@ named in the `Dockerfile` and the Debian source packages for `x264` at the snaps
 The `image` job of `ci.yml` runs once per architecture (`amd64`, `arm64`), each through
 `.github/actions/build-image`: build, `tools/image-smoke.sh` (architecture, user, `version`,
 ffprobe, ffmpeg and mkvmerge in the worker's sandbox, and an x264 encode and probe), then an SBOM
-per architecture (`fukku-amd64.spdx.json`, `fukku-arm64.spdx.json`). The arm64 job runs under QEMU
-emulation; the private repository has no free native arm runner. Locally: `make image image-smoke`
+per architecture (`fukku-amd64.spdx.json`, `fukku-arm64.spdx.json`). Each job runs on a runner of its
+own architecture (`ubuntu-24.04-arm` for arm64), so nothing is emulated. Locally: `make image image-smoke`
 (your own architecture).
 
 ## Hardening checks
@@ -125,7 +125,7 @@ emulation; the private repository has no free native arm runner. Locally: `make 
 - **Memory.** The reference compose file gives the worker `mem_limit: 4g` and the web service
   `mem_limit: 1g`, both without swap and with `pids_limit: 256`. The worker also starts ffprobe,
   ffmpeg and mkvmerge under `prlimit --as=<worker.toolMemoryLimit>` (settings.md). The smoke test
-  checks that `prlimit` is in the image and, on a native run, that it sets the limit and stops a tool that needs more (QEMU emulation, as the arm64 CI build, ignores `RLIMIT_AS`, so those two checks are skipped there with a log line).
+  checks that `prlimit` is in the image and, on a native run, that it sets the limit and stops a tool that needs more (QEMU emulation ignores `RLIMIT_AS`, so those two checks are skipped there with a log line).
 
 ## SBOM
 
