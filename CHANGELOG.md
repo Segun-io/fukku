@@ -8,6 +8,8 @@ how a release is made is in [docs/release.md](docs/release.md).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-20
+
 ### Fixed
 
 - **A file whose name Radarr or Sonarr cannot read no longer stops the import.** For a file named
@@ -133,7 +135,8 @@ prepared, and matter to anyone who ran a pre-release image (`0.0.0-pre.*`) or th
 The release candidate of 0.1.0, published to test the release path; its changes are those of
 0.1.0 above.
 
-[Unreleased]: https://github.com/Segun-io/fukku/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/Segun-io/fukku/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/Segun-io/fukku/releases/tag/v0.1.2
 [0.1.1]: https://github.com/Segun-io/fukku/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Segun-io/fukku/releases/tag/v0.1.0
 [0.1.0-rc.1]: https://github.com/Segun-io/fukku/releases/tag/v0.1.0-rc.1
