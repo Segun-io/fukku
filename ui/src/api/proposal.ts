@@ -22,7 +22,7 @@ export type Rejection = { reason: string; permanent: boolean };
 
 /**
  * A warning or a hint, by its code (#38: `not_offered`, `existing_file`, `double_episode`,
- * `runtime_mismatch`, `duplicate_episode`, `duplicate_film`; hint `dvd_order`). `language`
+ * `runtime_mismatch`, `duplicate_episode`, `duplicate_film`, `not_checked`; hint `dvd_order`). `language`
  * (#39) carries its facts: the matching custom formats, the row's score and the profile's minimum.
  */
 export type Notice = {

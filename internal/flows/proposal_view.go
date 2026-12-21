@@ -334,6 +334,9 @@ func (s *session) views(ctx context.Context) ([]RowView, []Notice, error) {
 		if e.offered && !e.row.Skip && films > 1 {
 			e.warnings = append(e.warnings, Notice{Code: WarnDuplicateFilm})
 		}
+		if e.offered && e.ar.Unchecked {
+			e.warnings = append(e.warnings, Notice{Code: WarnNotChecked})
+		}
 		if e.offered {
 			n, err := lang.check(ctx, e.ar)
 			if err != nil {

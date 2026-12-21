@@ -12,7 +12,7 @@ import (
 // has:
 //
 //   - an override of a row's rejection by Radarr or Sonarr ("Import anyway"), or of the
-//     warning existing_file, and a shared_file override (overrideChangesLibrary). Fukku's
+//     warnings existing_file and not_checked, and a shared_file override (overrideChangesLibrary). Fukku's
 //     own warnings on a new file (runtime_mismatch, double_episode, duplicate_episode,
 //     duplicate_film, language) are not library changes: every user may override them;
 //   - the season-dub policies replace (Sonarr replaces the episodes' files) and version (a

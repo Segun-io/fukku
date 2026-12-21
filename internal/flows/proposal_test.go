@@ -399,6 +399,44 @@ func TestSeasonOfAFileWithoutEpisodes(t *testing.T) {
 	}
 }
 
+// A file whose name carries no episode info ("Ana Tijoux : Tiny Desk Concert.webm"): Sonarr's
+// re-check refuses it once episodes are given, though its import takes it. The episode the
+// user picks stays, without the "Episodes not selected" rejection, and the row can import.
+func TestEpisodeOfAFileSonarrCannotParse(t *testing.T) {
+	e := newEnv(t)
+	j := e.job("sonarr", showID, vid("Concert.mkv", epRuntime))
+	e.series.Proposed[e.folder(j)] = []arr.Row{e.item(j, "Concert.mkv", webdl1080)}
+	p := e.ready(j)
+	r := byName(p, "Concert.mkv")
+	e.series.Unparseable = map[string]bool{e.series.Proposed[e.folder(j)][0].Path: true}
+
+	e.edit(j, r.ID, Edit{SeasonNumber: ptr(2)})
+	got := e.edit(j, r.ID, Edit{EpisodeIDs: &[]int{201}})
+	if got.SeasonNumber == nil || *got.SeasonNumber != 2 || !slices.Equal(episodeIDs(got), []int{201}) || !got.Importable {
+		t.Errorf("episode set: %+v", got)
+	}
+	calls := e.series.RecheckCalls()
+	last := calls[len(calls)-1]
+	if len(last) != 1 || len(last[0].EpisodeIDs) != 0 {
+		t.Errorf("the last re-check should go without the episodes: %+v", last)
+	}
+}
+
+// The episodes Fukku reads from a file's name go to Sonarr's first re-check; a name Sonarr
+// cannot parse no longer fails the proposal: the row is re-checked without them and keeps them.
+func TestProposalOfAFileSonarrCannotParse(t *testing.T) {
+	e := newEnv(t)
+	j := e.job("sonarr", showID, vid("S01E01.mkv", epRuntime), vid("S01E02.mkv", epRuntime))
+	e.series.Proposed[e.folder(j)] = []arr.Row{e.item(j, "S01E01.mkv", webdl1080), e.item(j, "S01E02.mkv", webdl1080)}
+	e.series.Unparseable = map[string]bool{e.appPath(j, "S01E02.mkv"): true}
+	p := e.ready(j)
+	for _, name := range []string{"S01E01.mkv", "S01E02.mkv"} {
+		if r := byName(p, name); !r.Importable || len(episodeIDs(r)) != 1 {
+			t.Errorf("%s: %+v", name, r)
+		}
+	}
+}
+
 func TestRuntimeMismatchHintsDVDOrder(t *testing.T) {
 	e := newEnv(t)
 	j := e.job("sonarr", showID,

@@ -8,6 +8,17 @@ how a release is made is in [docs/release.md](docs/release.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- **A file whose name Radarr or Sonarr cannot read no longer stops the import.** For a file named
+  without a season and episode (such as "Ana Tijoux : Tiny Desk Concert.webm"), Sonarr's check
+  refuses the file once an episode is chosen, though it imports it: the import review showed
+  "The change was not checked" and could not go on. Fukku now checks such a file without its
+  episodes and keeps the episodes chosen. Radarr refuses to check such a file for a film at all,
+  which stalled the job as if Radarr did not answer: the review now opens, and the file carries a
+  new warning, "not checked", to confirm before importing it (an admin's, while library changes
+  need one).
+
 ## [0.1.1] - 2026-12-11
 
 ### Fixed

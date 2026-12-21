@@ -32,6 +32,25 @@ type Error struct {
 	Message           string
 }
 
+// Rejections of an item the app's proposal gives before Fukku sets the title.
+const (
+	ReasonEpisodesNotSelected = "Episodes not selected" // Sonarr, an item without episodes
+	ReasonUnknownMovie        = "Unknown Movie"         // Radarr, an item without a film
+)
+
+// IsUnparseablePath reports whether err is the app refusing a re-check because it finds no
+// title info in the file's path: Sonarr's "Unable to parse episode info from path: ..." as
+// soon as episodes are given, Radarr's "Unable to parse movie info from path: ..." as soon as
+// a film is. Both apps' imports take such a file with the title as given.
+func IsUnparseablePath(err error) bool {
+	var e *Error
+	if !errors.As(err, &e) {
+		return false
+	}
+	return strings.Contains(e.Message, "Unable to parse episode info from path") ||
+		strings.Contains(e.Message, "Unable to parse movie info from path")
+}
+
 func (e *Error) Error() string {
 	msg := fmt.Sprintf("%s: %s %s: %d %s", e.App, e.Method, e.Path, e.Status, http.StatusText(e.Status))
 	if e.Message != "" {

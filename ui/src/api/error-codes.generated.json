@@ -176,6 +176,7 @@
       "duplicate_film",
       "existing_file",
       "language",
+      "not_checked",
       "not_offered",
       "runtime_mismatch"
     ]

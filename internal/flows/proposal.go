@@ -57,6 +57,7 @@ const (
 	WarnDuplicateEpisode = "duplicate_episode" // another row that is not skipped claims an episode of this one
 	WarnLanguage         = "language"          // custom-format score below the profile's minimum (language.go)
 	WarnDuplicateFilm    = "duplicate_film"    // another file of the film is not skipped either; a film has one file
+	WarnNotChecked       = "not_checked"       // the app cannot parse the file's name, so it gave no verdict for the title (recheck.go)
 )
 
 // HintDVDOrder is the job-level hint when most rows are runtime mismatches.
@@ -245,7 +246,7 @@ func (p *Proposals) Matched(ctx context.Context, job store.Job) error {
 		rows = append(rows, row)
 	}
 	if len(send) > 0 {
-		fresh, err := imp.Recheck(ctx, send)
+		fresh, err := recheckRows(ctx, imp, send)
 		if err != nil {
 			return p.appFailed(ctx, job, t, "re-check", err)
 		}

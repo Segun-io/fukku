@@ -51,7 +51,7 @@ func (s *session) recheck(ctx context.Context, rows []arr.Row) ([]arr.Row, error
 			rows[i].MovieID = s.t.TitleID
 		}
 	}
-	fresh, err := s.imp.Recheck(ctx, rows)
+	fresh, err := recheckRows(ctx, s.imp, rows)
 	if err != nil {
 		return nil, appFailure(s.t.App, err)
 	}

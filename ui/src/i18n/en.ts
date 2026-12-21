@@ -563,6 +563,8 @@ const en = {
   "mapping.warning.duplicate_film":
     "Another file of this film is not skipped either. A film has one file: skip the one you do not want.",
   "mapping.warning.not_offered": "{app} did not offer this file.",
+  "mapping.warning.not_checked":
+    "{app} cannot read this file's name, so it did not check the file for this title. Check the title, quality and languages, then import it anyway.",
   "mapping.warning.language":
     "The audio may not be in the original language. Languages: {languages}. Score: {score}; the quality profile asks for at least {min}.",
   "mapping.warning.language.formats": "Rules that matched: {formats}.",
@@ -677,6 +679,8 @@ const en = {
     "Another file is matched to the same episode. Only one of them can be imported.",
   "confirm.warning.duplicate_film":
     "More than one file is set to be imported for this film, and a film has one file. Leave the others out.",
+  "confirm.warning.not_checked":
+    "The app cannot read this file's name, so it did not check the file for this title, for example whether it is better than the file the library has. Import it only if the title, quality and languages are right.",
   "confirm.warning.language":
     "The languages found in this file may not be the ones you want for this title, for example a dub where the original is wanted. Check them before you import.",
   "confirm.warning.language.facts":
