@@ -399,6 +399,29 @@ func TestSeasonOfAFileWithoutEpisodes(t *testing.T) {
 	}
 }
 
+// A file whose name carries no episode info ("Ana Tijoux : Tiny Desk Concert.webm"): Sonarr's
+// re-check refuses it once episodes are given, though its import takes it. The episode the
+// user picks stays, without the "Episodes not selected" rejection, and the row can import.
+func TestEpisodeOfAFileSonarrCannotParse(t *testing.T) {
+	e := newEnv(t)
+	j := e.job("sonarr", showID, vid("Concert.mkv", epRuntime))
+	e.series.Proposed[e.folder(j)] = []arr.Row{e.item(j, "Concert.mkv", webdl1080)}
+	p := e.ready(j)
+	r := byName(p, "Concert.mkv")
+	e.series.Unparseable = map[string]bool{e.series.Proposed[e.folder(j)][0].Path: true}
+
+	e.edit(j, r.ID, Edit{SeasonNumber: ptr(2)})
+	got := e.edit(j, r.ID, Edit{EpisodeIDs: &[]int{201}})
+	if got.SeasonNumber == nil || *got.SeasonNumber != 2 || !slices.Equal(episodeIDs(got), []int{201}) || !got.Importable {
+		t.Errorf("episode set: %+v", got)
+	}
+	calls := e.series.RecheckCalls()
+	last := calls[len(calls)-1]
+	if len(last) != 1 || len(last[0].EpisodeIDs) != 0 {
+		t.Errorf("the last re-check should go without the episodes: %+v", last)
+	}
+}
+
 func TestRuntimeMismatchHintsDVDOrder(t *testing.T) {
 	e := newEnv(t)
 	j := e.job("sonarr", showID,

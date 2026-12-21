@@ -35,6 +35,9 @@ type base struct {
 	Profile  []arr.Profile
 	Roots    []arr.RootFolder
 	Proposed map[string][]arr.Row // by folder
+	// Unparseable holds the paths whose names carry no episode info: as Sonarr, Recheck
+	// refuses the call when such a row has episodes.
+	Unparseable map[string]bool
 	// Verdicts maps a file path to the rejections Recheck reports for it (none by default).
 	Verdicts map[string][]arr.Rejection
 	Quals    []arr.Quality  // what Qualities returns
@@ -134,11 +137,20 @@ func (b *base) Recheck(_ context.Context, rows []arr.Row) ([]arr.Row, error) {
 	if err := b.fail("Recheck"); err != nil {
 		return nil, err
 	}
+	for _, r := range rows {
+		if len(r.EpisodeIDs) > 0 && b.Unparseable[r.Path] {
+			return nil, &arr.Error{App: "sonarr", Method: "POST", Path: "/manualimport", Status: 500,
+				Message: "Unable to parse episode info from path: " + r.Path}
+		}
+	}
 	out := make([]arr.Row, len(rows))
 	for i, r := range rows {
 		r.Rejections = b.Verdicts[r.Path]
 		if len(r.EpisodeIDs) == 0 {
 			r.SeasonNumber = 0 // as Sonarr: an item's season comes from its episodes
+		}
+		if r.SeriesID > 0 && len(r.EpisodeIDs) == 0 {
+			r.Rejections = append(slices.Clone(r.Rejections), arr.Rejection{Reason: arr.ReasonEpisodesNotSelected, Permanent: true})
 		}
 		out[i] = r
 	}

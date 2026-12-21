@@ -8,6 +8,14 @@ how a release is made is in [docs/release.md](docs/release.md).
 
 ## [Unreleased]
 
+### Fixed
+
+- **An episode can be chosen for a file whose name Sonarr cannot read.** For a file named without
+  a season and episode (such as "Ana Tijoux : Tiny Desk Concert.webm"), Sonarr's check refuses the
+  file once an episode is chosen, though it imports it. The import review showed "The change was
+  not checked" and could not go on. Fukku now checks such a file without its episodes and keeps the
+  episodes chosen.
+
 ## [0.1.1] - 2026-12-11
 
 ### Fixed

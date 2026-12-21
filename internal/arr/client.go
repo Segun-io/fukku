@@ -32,6 +32,17 @@ type Error struct {
 	Message           string
 }
 
+// ReasonEpisodesNotSelected is Sonarr's rejection of an item without episodes.
+const ReasonEpisodesNotSelected = "Episodes not selected"
+
+// IsUnparseablePath reports whether err is Sonarr refusing a re-check because it finds no
+// episode info in the file's path ("Unable to parse episode info from path: ..."), which its
+// re-check does for such a file as soon as episodes are given.
+func IsUnparseablePath(err error) bool {
+	var e *Error
+	return errors.As(err, &e) && strings.Contains(e.Message, "Unable to parse episode info from path")
+}
+
 func (e *Error) Error() string {
 	msg := fmt.Sprintf("%s: %s %s: %d %s", e.App, e.Method, e.Path, e.Status, http.StatusText(e.Status))
 	if e.Message != "" {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 
 	"github.com/segun-io/fukku/internal/arr"
@@ -52,6 +53,9 @@ func (s *session) recheck(ctx context.Context, rows []arr.Row) ([]arr.Row, error
 		}
 	}
 	fresh, err := s.imp.Recheck(ctx, rows)
+	if err != nil && s.show() && arr.IsUnparseablePath(err) {
+		fresh, err = s.recheckEach(ctx, rows)
+	}
 	if err != nil {
 		return nil, appFailure(s.t.App, err)
 	}
@@ -60,6 +64,38 @@ func (s *session) recheck(ctx context.Context, rows []arr.Row) ([]arr.Row, error
 		return nil, appFailure(s.t.App, err)
 	}
 	return merged, nil
+}
+
+// recheckEach re-checks rows one at a time, after Sonarr refused the whole batch because it
+// cannot parse a file's name. Sonarr's re-check needs episode info in the file name, the
+// folder or the download as soon as episodes are given, though its import takes such a file
+// with the episodes as they are. A row it refuses is re-checked without its episodes, and the
+// episodes and season that were sent go back onto the answer, without the "Episodes not
+// selected" rejection that the re-check without them brings.
+func (s *session) recheckEach(ctx context.Context, rows []arr.Row) ([]arr.Row, error) {
+	out := make([]arr.Row, 0, len(rows))
+	for _, r := range rows {
+		fresh, err := s.imp.Recheck(ctx, []arr.Row{r})
+		if err != nil && len(r.EpisodeIDs) > 0 && arr.IsUnparseablePath(err) {
+			bare := r
+			bare.EpisodeIDs = nil
+			if fresh, err = s.imp.Recheck(ctx, []arr.Row{bare}); err == nil && len(fresh) == 1 {
+				fresh[0].EpisodeIDs = slices.Clone(r.EpisodeIDs)
+				fresh[0].SeasonNumber = r.SeasonNumber
+				fresh[0].Rejections = slices.DeleteFunc(fresh[0].Rejections, func(j arr.Rejection) bool {
+					return j.Reason == arr.ReasonEpisodesNotSelected
+				})
+			}
+		}
+		if err != nil {
+			return nil, err
+		}
+		if len(fresh) != 1 {
+			return nil, fmt.Errorf("the answer has %d item(s) for 1 row", len(fresh))
+		}
+		out = append(out, fresh[0])
+	}
+	return out, nil
 }
 
 // store writes the app's verdict and the merged edit onto row i (not yet persisted).
