@@ -13,7 +13,7 @@
 
 name: fukku
 
-x-image: &image ghcr.io/segun-io/fukku:0.1.2
+x-image: &image ghcr.io/segun-io/fukku:0.1.2@sha256:aac3e080dc8b4cec93d914c537ee813bfde9e0e6a1749f0c69354b7552c38ed2
 
 x-hardening: &hardening
   image: *image
