@@ -347,11 +347,14 @@ func needsOverride(v RowView, replaced bool) bool {
 
 // overrideChangesLibrary reports whether overriding the row needs an admin while
 // auth.libraryChangesRequireAdmin is on (#116): it has a rejection of Radarr or Sonarr (such
-// as "not an upgrade", which replaces a file) or the warning existing_file. Fukku's own
+// as "not an upgrade", which replaces a file), the warning existing_file, or the warning
+// not_checked (the app gave no verdict, so none of its refusals to replace a file). Fukku's own
 // warnings on a new file (runtime_mismatch, double_episode, duplicate_episode,
 // duplicate_film, language) change no library file, and every user may override them.
 func overrideChangesLibrary(v RowView) bool {
-	return len(v.Rejections) > 0 || slices.ContainsFunc(v.Warnings, func(n Notice) bool { return n.Code == WarnExistingFile })
+	return len(v.Rejections) > 0 || slices.ContainsFunc(v.Warnings, func(n Notice) bool {
+		return n.Code == WarnExistingFile || n.Code == WarnNotChecked
+	})
 }
 
 // audit is the confirmation's audit entries: import.confirmed, rejection.overridden for

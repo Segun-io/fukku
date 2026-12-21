@@ -35,8 +35,8 @@ type base struct {
 	Profile  []arr.Profile
 	Roots    []arr.RootFolder
 	Proposed map[string][]arr.Row // by folder
-	// Unparseable holds the paths whose names carry no episode info: as Sonarr, Recheck
-	// refuses the call when such a row has episodes.
+	// Unparseable holds the paths whose names carry no title info: as the apps, Recheck
+	// refuses the call when such a row has episodes (Sonarr) or a film (Radarr).
 	Unparseable map[string]bool
 	// Verdicts maps a file path to the rejections Recheck reports for it (none by default).
 	Verdicts map[string][]arr.Rejection
@@ -138,7 +138,18 @@ func (b *base) Recheck(_ context.Context, rows []arr.Row) ([]arr.Row, error) {
 		return nil, err
 	}
 	for _, r := range rows {
-		if len(r.EpisodeIDs) > 0 && b.Unparseable[r.Path] {
+		if !b.Unparseable[r.Path] {
+			continue
+		}
+		if r.MovieID == 0 && r.SeriesID == 0 {
+			return nil, &arr.Error{App: "radarr", Method: "POST", Path: "/manualimport", Status: 500,
+				Message: "Movie with ID 0 does not exist"}
+		}
+		if r.MovieID > 0 {
+			return nil, &arr.Error{App: "radarr", Method: "POST", Path: "/manualimport", Status: 500,
+				Message: "Unable to parse movie info from path: " + r.Path}
+		}
+		if len(r.EpisodeIDs) > 0 {
 			return nil, &arr.Error{App: "sonarr", Method: "POST", Path: "/manualimport", Status: 500,
 				Message: "Unable to parse episode info from path: " + r.Path}
 		}

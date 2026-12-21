@@ -45,6 +45,10 @@ type Row struct {
 	CustomFormats     []string
 	CustomFormatScore int
 	Rejections        []Rejection
+	// Unchecked is set by Fukku, never by the app: the app could not re-check the row
+	// because it cannot parse the file's name (IsUnparseablePath), so the verdict is the
+	// one of its proposal, without the title.
+	Unchecked bool
 	// Raw is the app's own item. Recheck and Import send it back with the fields above
 	// written over it, so what Fukku does not model survives the round trip.
 	Raw json.RawMessage

@@ -576,6 +576,8 @@ const es: Record<keyof typeof en, string> = {
   "mapping.warning.duplicate_film":
     "Otro archivo de esta película tampoco está omitido. Una película tiene un solo archivo: omite el que no quieras.",
   "mapping.warning.not_offered": "{app} no ofreció este archivo.",
+  "mapping.warning.not_checked":
+    "{app} no puede leer el nombre de este archivo, así que no lo revisó para este título. Revisa el título, la calidad y los idiomas, y luego impórtalo de todos modos.",
   "mapping.warning.language":
     "Puede que el audio no esté en el idioma original. Idiomas: {languages}. Puntuación: {score}; el perfil de calidad pide al menos {min}.",
   "mapping.warning.language.formats": "Reglas que coinciden: {formats}.",
@@ -692,6 +694,8 @@ const es: Record<keyof typeof en, string> = {
     "Otro archivo está asignado al mismo episodio. Solo se puede importar uno de los dos.",
   "confirm.warning.duplicate_film":
     "Hay más de un archivo para importar de esta película, y una película tiene un solo archivo. Deja fuera los demás.",
+  "confirm.warning.not_checked":
+    "La aplicación no puede leer el nombre de este archivo, así que no lo revisó para este título, por ejemplo si es mejor que el archivo que ya tiene la biblioteca. Impórtalo solo si el título, la calidad y los idiomas son correctos.",
   "confirm.warning.language":
     "Los idiomas de este archivo pueden no ser los que quieres para este título, por ejemplo un doblaje cuando se quiere el original. Revísalos antes de importar.",
   "confirm.warning.language.facts":

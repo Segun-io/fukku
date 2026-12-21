@@ -12,6 +12,7 @@ export const warningCodes = [
   "duplicate_episode",
   "duplicate_film",
   "language",
+  "not_checked",
 ] as const;
 
 /** Hint codes (`confirm.hint.<code>`). */

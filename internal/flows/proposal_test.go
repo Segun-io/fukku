@@ -422,6 +422,21 @@ func TestEpisodeOfAFileSonarrCannotParse(t *testing.T) {
 	}
 }
 
+// The episodes Fukku reads from a file's name go to Sonarr's first re-check; a name Sonarr
+// cannot parse no longer fails the proposal: the row is re-checked without them and keeps them.
+func TestProposalOfAFileSonarrCannotParse(t *testing.T) {
+	e := newEnv(t)
+	j := e.job("sonarr", showID, vid("S01E01.mkv", epRuntime), vid("S01E02.mkv", epRuntime))
+	e.series.Proposed[e.folder(j)] = []arr.Row{e.item(j, "S01E01.mkv", webdl1080), e.item(j, "S01E02.mkv", webdl1080)}
+	e.series.Unparseable = map[string]bool{e.appPath(j, "S01E02.mkv"): true}
+	p := e.ready(j)
+	for _, name := range []string{"S01E01.mkv", "S01E02.mkv"} {
+		if r := byName(p, name); !r.Importable || len(episodeIDs(r)) != 1 {
+			t.Errorf("%s: %+v", name, r)
+		}
+	}
+}
+
 func TestRuntimeMismatchHintsDVDOrder(t *testing.T) {
 	e := newEnv(t)
 	j := e.job("sonarr", showID,

@@ -374,6 +374,7 @@ function warningText(
       return t(`mapping.warning.${code}`);
     case "existing_file":
     case "not_offered":
+    case "not_checked":
       return t(`mapping.warning.${code}`, { app });
     case "language": {
       // The facts the warning carries (#39); the row's own score stands in if one is missing.

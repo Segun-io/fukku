@@ -84,6 +84,46 @@ func TestConfirmStoresSubtitleChoices(t *testing.T) {
 
 // The language warning (#39) needs an explicit override like a rejection; the confirmation
 // reports its facts for the audit.
+// A film whose file name Radarr cannot parse: Radarr refuses to re-check it with the film,
+// and without the film it re-checks nothing, though its import takes the file. The review
+// still opens, with Radarr's proposal for the file and the warning not_checked, which the
+// user overrides to import it; quality edits go through too.
+func TestFilmRadarrCannotParse(t *testing.T) {
+	x := newImportEnv(t)
+	j := x.job("radarr", filmID, vid("Concert.mkv", 100*minute))
+	x.onDisk(j)
+	it := x.item(j, "Concert.mkv", webdl1080)
+	it.Rejections = []arr.Rejection{{Reason: arr.ReasonUnknownMovie, Permanent: true}}
+	x.movies.Proposed[x.folder(j)] = []arr.Row{it}
+	x.movies.Unparseable = map[string]bool{it.Path: true}
+	p := x.ready(j)
+	r := p.Rows[0]
+	if r.Importable || len(r.Rejections) != 0 || len(r.Warnings) != 1 || r.Warnings[0].Code != WarnNotChecked {
+		t.Fatalf("row %+v", r)
+	}
+
+	got := x.edit(j, r.ID, Edit{QualityID: ptr(7)})
+	if got.Quality == nil || got.Quality.ID != 7 || len(got.Warnings) != 1 || got.Warnings[0].Code != WarnNotChecked {
+		t.Fatalf("after a quality edit %+v", got)
+	}
+
+	_, err := x.eng.Confirm(x.ctx, "user1", "", true, j, ConfirmRequest{})
+	var refusal *Error
+	if !errors.As(err, &refusal) || refusal.Code != CodeNeedsOverride || !slices.Equal(refusal.Rows, []string{r.ID}) {
+		t.Fatalf("without the override: %v", err)
+	}
+	if !overrideChangesLibrary(got) {
+		t.Error("overriding not_checked should need an admin while library changes do")
+	}
+	c, err := x.eng.Confirm(x.ctx, "user1", "", true, j, ConfirmRequest{Overrides: []string{r.ID}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if o := c.Overridden; len(o) != 1 || !slices.Equal(o[0].Warnings, []string{WarnNotChecked}) {
+		t.Fatalf("overridden %+v", o)
+	}
+}
+
 func TestLanguageWarningNeedsAnOverride(t *testing.T) {
 	x := newImportEnv(t)
 	x.movies.Profile = []arr.Profile{{ID: 4, Name: "HD", MinFormatScore: 0}}
